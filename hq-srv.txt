@@ -14,7 +14,7 @@ echo "DEVICE partitions" >> /etc/mdadm.conf
 cat > /etc/exports <<'EOF'
 /srv/public -ro,insecure,no_subtree_check,fsid=1 *
 #/srv/share -rw,insecure,fsid=0,sec=krb5 *
-/raid/nfs 10.10.200.0/28(rw,sync,no_root_squash,no_subtree_check).
+/raid/nfs 10.10.200.0/28(rw,sync,no_root_squash,no_subtree_check)
 #10.20.30.0/29(rw,sync,no_root_squash)
 EOF
 
