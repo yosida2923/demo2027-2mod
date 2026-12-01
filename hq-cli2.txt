@@ -24,9 +24,9 @@ if ! grep -q "WHEEL-USERS" /etc/sudoers; then
     cat >> /etc/sudoers <<'EOF'
 
 # --- Настройка HQ-CLI ---
-User_Alias WHEEL-USERS = %wheel, %AU-TEAM\\hq
+User_Alias WHEEL_USERS = %wheel, %AU-TEAM\\hq
 Cmnd_Alias SHELLCMD = /usr/bin/id, /usr/bin/cat, /bin/grep
-WHEEL-USERS ALL=(ALL:ALL) SHELLCMD
+WHEEL_USERS ALL=(ALL:ALL) SHELLCMD
 # --- Конец настройки HQ-CLI ---
 EOF
     echo "Правила sudoers добавлены (в конец файла)."
