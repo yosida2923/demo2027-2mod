@@ -11,7 +11,7 @@ echo "DEVICE partitions" > /etc/mdadm.conf
 # 2. NFS (пакет nfs-server обычно уже установлен)
 # ============================================================
 # Перезаписываем /etc/exports (по заданию)
-cat > /etc/exports <<'EOF'
+cat >> /etc/exports <<'EOF'
 /raid/nfs 10.10.200.2/28(rw,sync,no_subtree_check,no_root_squash)
 #10.20.30.0/29(rw,sync,no_root_squash)
 EOF
