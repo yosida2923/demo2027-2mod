@@ -8,9 +8,8 @@ set -e
 echo "DEVICE partitions" >> /etc/mdadm.conf
 
 # ============================================================
-# 2. NFS (пакет nfs-server обычно уже установлен)
+# 2. NFS
 # ============================================================
-# Перезаписываем /etc/exports (по заданию)
 cat > /etc/exports <<'EOF'
 /srv/public -ro,insecure,no_subtree_check,fsid=1 *
 #/srv/share -rw,insecure,fsid=0,sec=krb5 *
@@ -18,17 +17,17 @@ cat > /etc/exports <<'EOF'
 #10.20.30.0/29(rw,sync,no_root_squash)
 EOF
 
-# Запуск NFS (в ALT Linux служба называется nfs) [citation:2][citation:7]
 systemctl enable --now nfs
 exportfs -r
 echo "[OK] NFS настроен"
 
 # ============================================================
-# 3. Chrony — перезапись файла (по заданию)
+# 3. Chrony
 # ============================================================
 cat > /etc/chrony.conf <<'EOF'
 pool 172.16.1.1 iburst
 EOF
+
 timedatectl set-ntp 0 || true
 systemctl restart chronyd
 systemctl enable chronyd
@@ -36,11 +35,10 @@ timedatectl set-ntp 1 || true
 echo "[OK] Chrony настроен"
 
 # ============================================================
-# 4. SSH порт 2027 (путь в ALT Linux: /etc/openssh/sshd_config) [citation:1][citation:22]
+# 4. SSH порт 2027
 # ============================================================
 SSHD_CONF="/etc/openssh/sshd_config"
 if [ -f "$SSHD_CONF" ]; then
-    # Заменить существующую строку Port (включая закомментированную) или добавить
     if grep -qE '^\s*#*\s*Port\s+' "$SSHD_CONF"; then
         sed -i -E 's/^\s*#*\s*Port\s+.*/Port 2027/' "$SSHD_CONF"
     else
@@ -53,7 +51,7 @@ else
 fi
 
 # ============================================================
-# 5. Установка PHP и Apache
+# 5. PHP и Apache
 # ============================================================
 apt-get update
 apt-get install -y apache2-mod_php8.3 php8.3-mysqlnd php8.3-mysqlnd-mysqli
@@ -63,7 +61,6 @@ a2enmod mod_php8.3 || true
 # 6. Монтирование ISO и копирование веб-файлов
 # ============================================================
 mkdir -p /mnt/cd-rom
-# Проверяем, не смонтирован ли уже
 if ! mountpoint -q /mnt/cd-rom; then
     mount /home/user/Additional.iso /mnt/cd-rom
 fi
@@ -71,13 +68,11 @@ fi
 systemctl enable --now httpd2
 systemctl enable --now mariadb
 
-# Копируем файлы (в заметках *.p* — сохраняем как в задании, но можно расширить)
 cp /mnt/cd-rom/web/*.p* /var/www/html/ 2>/dev/null || true
-# Дополнительно копируем всё, чтобы не пропустить изображения/другие файлы
 cp -rn /mnt/cd-rom/web/* /var/www/html/ 2>/dev/null || true
 
 # ============================================================
-# 7. index.php — точечная замена строк подключения (без удаления остального)
+# 7. index.php
 # ============================================================
 INDEX_FILE="/var/www/html/index.php"
 if [ -f "$INDEX_FILE" ]; then
@@ -93,11 +88,12 @@ else
 fi
 
 # ============================================================
-# 8. MariaDB — создание пользователя web (если ещё нет)
+# 8. MariaDB
 # ============================================================
 mariadb -u root <<'SQLEOF' || true
 CREATE DATABASE IF NOT EXISTS webdb;
-CREATE USER IF NOT EXISTS 'web'@'localhost' IDENTIFIED BY 'P@ssword';
+CREATE USER IF NOT EXISTS 'web'@'localhost' IDENTIFIED BY 'P@ssw0rd';
+ALTER USER 'web'@'localhost' IDENTIFIED BY 'P@ssw0rd';
 GRANT ALL PRIVILEGES ON webdb.* TO 'web'@'localhost';
 FLUSH PRIVILEGES;
 SQLEOF
